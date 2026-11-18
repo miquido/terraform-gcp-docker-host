@@ -16,6 +16,7 @@ Needs `terraform-docker-host` **v2.2.2 or newer**.
 | Network | Static external IP, firewall rules (22 from `ssh_ip_range`, 80, 443, 5432 optional) |
 | Certificates | Traefik DNS-01 with the `gcloud` provider through the **VM's service account** (no key on the host) |
 | WAL-G | GCS bucket with a lifecycle rule. WAL-G authenticates through the VM's service account (Application Default Credentials), no key in `walg.env` |
+| Logs | Docker `gcplogs` log driver: container stdout/stderr go to Cloud Logging (`enable_cloud_logging`, default on). `docker logs` keeps working |
 | Snapshots | Snapshot schedule (resource policy) for the data disk (`enable_disk_snapshots`, 14 days, 23:45 UTC) |
 
 See `examples/complete` for a working setup (VPC, subnetwork and the module; it uses an existing Cloud DNS zone).
@@ -31,6 +32,10 @@ See `examples/complete` for a working setup (VPC, subnetwork and the module; it 
 - **Credentials without keys.** Traefik (lego) and WAL-G reach Cloud DNS and GCS through the metadata server of the VM.
   `pitr-restore` copies only `WALG_*`, `AWS_*` and `AZURE_*` variables into its helper containers; that is enough here
   because no credentials file is involved (the helper containers reach the metadata server as well).
+- **Logs in Cloud Logging.** Containers started after boot log through the `gcplogs` driver (set in `/etc/docker/daemon.json`
+  by cloud-init). In Logs Explorer filter `resource.type="gce_instance"` and `logName:"gcplogs-docker-driver"`; the compose
+  project and service are labels. The setting is applied by cloud-init only, so for an existing VM replace it
+  (`-replace=...google_compute_instance.main`) or write `daemon.json` by hand and restart Docker.
 - **Machine type.** `e2-small` (2 shared vCPU, 2 GB) runs a small stack; check the quota of the family in the region.
 - **Restoring the data disk** from a snapshot: set `data_volume_snapshot` and run
   `tofu apply -replace=module.docker_host.google_compute_disk.data`.
@@ -79,6 +84,7 @@ See `examples/complete` for a working setup (VPC, subnetwork and the module; it 
 | [google_dns_managed_zone_iam_member.acme](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dns_managed_zone_iam_member) | resource |
 | [google_dns_record_set.apex](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dns_record_set) | resource |
 | [google_dns_record_set.wildcard](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dns_record_set) | resource |
+| [google_project_iam_member.logging](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/project_iam_member) | resource |
 | [google_service_account.main](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/service_account) | resource |
 | [google_storage_bucket.walg](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/storage_bucket) | resource |
 | [google_storage_bucket_iam_member.walg_meta](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/storage_bucket_iam_member) | resource |
@@ -104,6 +110,7 @@ See `examples/complete` for a working setup (VPC, subnetwork and the module; it 
 | <a name="input_docker_prune_schedule"></a> [docker\_prune\_schedule](#input\_docker\_prune\_schedule) | Cron schedule for Docker image pruning via Ofelia. Empty string disables it. | `string` | `"0 3 * * *"` | no |
 | <a name="input_domain"></a> [domain](#input\_domain) | Base domain (e.g. dmc.example.com). A wildcard certificate is issued for *.domain. | `string` | n/a | yes |
 | <a name="input_enable_autoheal"></a> [enable\_autoheal](#input\_enable\_autoheal) | Restart containers Docker reports as unhealthy (only those labelled autoheal=true). | `bool` | `false` | no |
+| <a name="input_enable_cloud_logging"></a> [enable\_cloud\_logging](#input\_enable\_cloud\_logging) | Ship every container's stdout/stderr to Cloud Logging with Docker's gcplogs log driver (the VM's service account gets roles/logging.logWriter). `docker logs` keeps working. Only applies to a new VM (user data is not re-applied to a running one). | `bool` | `true` | no |
 | <a name="input_enable_disk_snapshots"></a> [enable\_disk\_snapshots](#input\_enable\_disk\_snapshots) | Take daily snapshots of the data disk with a snapshot schedule (resource policy). | `bool` | `true` | no |
 | <a name="input_enable_registry"></a> [enable\_registry](#input\_enable\_registry) | Run a docker registry on the host (registry.<domain>) with generated basic-auth credentials. | `bool` | `true` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Used in resource names and labels. | `string` | n/a | yes |

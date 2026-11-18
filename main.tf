@@ -26,6 +26,24 @@ locals {
     "echo 'vm.swappiness=${var.swappiness}' > /etc/sysctl.d/99-swap.conf",
     "sysctl -q -p /etc/sysctl.d/99-swap.conf",
   ])
+
+  # Docker log driver: ship every container's stdout to Cloud Logging. Written before Docker starts
+  # (cloud-init write_files runs ahead of runcmd), so no daemon restart is needed. The project and the
+  # instance are detected from the metadata server; the compose project/service labels become log labels.
+  docker_daemon_json = jsonencode({
+    "log-driver" = "gcplogs"
+    "log-opts" = {
+      "gcp-project"  = var.project_id
+      "labels-regex" = "^com\\.docker\\.compose\\.(project|service)$"
+    }
+  })
+
+  logging_write_files = var.enable_cloud_logging ? [
+    {
+      path    = "/etc/docker/daemon.json"
+      content = local.docker_daemon_json
+    },
+  ] : []
 }
 
 module "docker_host" {
@@ -65,7 +83,8 @@ module "docker_host" {
     PGHOST                  = "/var/run/postgresql"
   }
 
-  extra_runcmd = var.swap_size_gb > 0 ? [local.swap_runcmd] : []
+  extra_write_files = local.logging_write_files
+  extra_runcmd      = var.swap_size_gb > 0 ? [local.swap_runcmd] : []
 }
 
 resource "random_password" "registry" {
@@ -290,4 +309,13 @@ resource "google_dns_managed_zone_iam_member" "acme" {
   managed_zone = data.google_dns_managed_zone.main.name
   role         = "roles/dns.admin"
   member       = "serviceAccount:${google_service_account.main.email}"
+}
+
+# Lets the gcplogs driver write the container logs to Cloud Logging.
+resource "google_project_iam_member" "logging" {
+  count = var.enable_cloud_logging ? 1 : 0
+
+  project = var.project_id
+  role    = "roles/logging.logWriter"
+  member  = "serviceAccount:${google_service_account.main.email}"
 }

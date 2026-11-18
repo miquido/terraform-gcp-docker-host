@@ -211,6 +211,12 @@ variable "walg_bucket_force_destroy" {
   default     = false
 }
 
+variable "enable_cloud_logging" {
+  description = "Ship every container's stdout/stderr to Cloud Logging with Docker's gcplogs log driver (the VM's service account gets roles/logging.logWriter). `docker logs` keeps working. Only applies to a new VM (user data is not re-applied to a running one)."
+  type        = bool
+  default     = true
+}
+
 variable "swap_size_gb" {
   description = "Swap file size on the boot disk. 0 = none."
   type        = number
