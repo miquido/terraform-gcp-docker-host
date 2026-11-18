@@ -1,0 +1,14 @@
+# Copy to variables.auto.tfvars (git-ignored) and fill in; OpenTofu/Terraform picks it up automatically.
+project_id    = "my-gcp-project"
+domain        = "dmc.example.com"
+dns_zone_name = "example-com"   # existing Cloud DNS managed zone containing the domain
+acme_email    = "devops@example.com"
+
+ssh_public_keys = ["ssh-ed25519 AAAA..."]
+ssh_ip_range    = "203.0.113.0/24"
+
+# GitLab OIDC for docker-compose-runner
+oidc_jwks_url      = "https://gitlab.example.com/oauth/discovery/keys"
+oidc_audience      = "https://gitlab.example.com"
+oidc_expected_subs = ["project_path:my-group/**"]
+ip_allowlist       = "0.0.0.0/0" # who may call /run-compose (OIDC-protected)
