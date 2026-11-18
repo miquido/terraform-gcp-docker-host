@@ -1,0 +1,7 @@
+# 1.0.0 (2026-11-18)
+
+
+### Features
+
+* gcp-docker-host module and complete example ([1fd75ee](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/commit/1fd75eea0c38cb8e93af7b5c15bafd5932ce6acb))
+* ship container logs to Cloud Logging (gcplogs driver, enable_cloud_logging) ([8355b64](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/commit/8355b647e6cc2c5ba56f8b9751b0df135ca6105d))
