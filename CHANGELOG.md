@@ -1,3 +1,10 @@
+## [1.0.1](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/compare/v1.0.0...v1.0.1) (2026-11-26)
+
+
+### Bug Fixes
+
+* docker-compose-runner v1.5.0 by default (rolls a failed deploy back to the last good one) ([26ac2cf](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/commit/26ac2cf2db03d89dd3dee9ed99d91f95d729916c))
+
 # 1.0.0 (2026-11-18)
 
 
