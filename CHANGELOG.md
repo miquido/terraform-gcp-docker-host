@@ -1,3 +1,10 @@
+# [1.1.0](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/compare/v1.0.1...v1.1.0) (2026-11-26)
+
+
+### Features
+
+* autoheal service on by default (still opt-in per container) ([fef8860](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/commit/fef88608c8366bda75f2edd0bc3fbaff094dca0e))
+
 ## [1.0.1](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/compare/v1.0.0...v1.0.1) (2026-11-26)
 
 
