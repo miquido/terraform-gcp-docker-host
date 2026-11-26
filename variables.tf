@@ -164,7 +164,7 @@ variable "docker_prune_schedule" {
 variable "enable_autoheal" {
   description = "Restart containers Docker reports as unhealthy (only those labelled autoheal=true)."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "enable_registry" {
