@@ -47,7 +47,7 @@ locals {
 }
 
 module "docker_host" {
-  source = "git::https://github.com/miquido/terraform-docker-host.git?ref=v2.2.2"
+  source = "git::https://github.com/miquido/terraform-docker-host.git?ref=v2.5.0"
 
   vm_user      = var.admin_username
   block_device = local.data_disk_device
