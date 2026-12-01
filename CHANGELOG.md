@@ -1,3 +1,10 @@
+## [1.1.1](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/compare/v1.1.0...v1.1.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** update terraform github.com/miquido/terraform-docker-host to v2.5.0 ([7d8efd1](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/commit/7d8efd11404b9a5d8a596a94b866956ee8884b4b))
+
 # [1.1.0](https://gitlab.miquido.com/miquido/terraform/gcp-docker-host/compare/v1.0.1...v1.1.0) (2026-11-26)
 
 
