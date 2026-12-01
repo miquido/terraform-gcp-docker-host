@@ -67,7 +67,7 @@ See `examples/complete` for a working setup (VPC, subnetwork and the module; it 
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_docker_host"></a> [docker\_host](#module\_docker\_host) | git::https://github.com/miquido/terraform-docker-host.git | v2.2.2 |
+| <a name="module_docker_host"></a> [docker\_host](#module\_docker\_host) | git::https://github.com/miquido/terraform-docker-host.git | v2.5.0 |
 
 ## Resources
 
